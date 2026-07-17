@@ -1,44 +1,43 @@
-<!doctype html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<style>html,body{margin:0;background:#000;overflow:hidden}</style></head><body>
-<script type="module">
-import * as THREE from 'https://unpkg.com/three@0.165.0/build/three.module.js';
-const scene=new THREE.Scene();
-const camera=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,.1,1000);
-camera.position.z=85;
-const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(devicePixelRatio);
-document.body.appendChild(renderer.domElement);
-const pts=[];
-for(let t=0;t<Math.PI*2;t+=0.008){
- let x=16*Math.sin(t)**3;
- let y=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);
- for(let z=-4;z<=4;z+=0.35) pts.push(new THREE.Vector3(x*2.1,y*2.1,z));
-}
-const pos=new Float32Array(pts.length*3);
-const cur=pts.map(()=>new THREE.Vector3((Math.random()-.5)*250,(Math.random()-.5)*250,(Math.random()-.5)*150));
-const g=new THREE.BufferGeometry();
-g.setAttribute("position",new THREE.BufferAttribute(pos,3));
-const mat=new THREE.PointsMaterial({color:0xffd6e7,size:.42,transparent:true,opacity:1,blending:THREE.AdditiveBlending,depthWrite:false});
-const cloud=new THREE.Points(g,mat);scene.add(cloud);
-addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
-let tm=0;
-function a(){
- requestAnimationFrame(a); tm+=0.02;
- let arr=g.attributes.position.array;
- let pulse=1+Math.sin(tm*2)*0.035;
- for(let i=0;i<pts.length;i++){
-   cur[i].lerp(pts[i],0.02);
-   let jx=Math.sin(tm*3+i)*0.12;
-   let jy=Math.cos(tm*2.5+i*0.7)*0.12;
-   arr[i*3]=(cur[i].x+jx)*pulse;
-   arr[i*3+1]=(cur[i].y+jy)*pulse;
-   arr[i*3+2]=cur[i].z+Math.sin(tm+i)*0.05;
- }
- g.attributes.position.needsUpdate=true;
- cloud.rotation.y=Math.sin(tm*0.25)*0.08;
- mat.opacity=0.88+Math.sin(tm*4)*0.08;
- renderer.render(scene,camera);
-}
-a();
-</script></body></html>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>For Carol ❤️</title>
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+    <canvas id="canvas"></canvas>
+
+    <div id="letter">
+
+        <div class="envelope">
+
+            <div class="flap"></div>
+
+            <div class="paper">
+
+                <div class="emoji">
+                    💌
+                </div>
+
+                <h1>For Carol</h1>
+
+                <p>Click to open</p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
