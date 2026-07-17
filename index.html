@@ -1,87 +1,175 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Carol ❤️</title>
 
 <style>
 *{
     margin:0;
     padding:0;
+    box-sizing:border-box;
 }
 
 body{
-    background:#000;
     overflow:hidden;
+    background:#000;
+    font-family:Arial,Helvetica,sans-serif;
 }
 
 canvas{
     display:block;
+}
+
+#texto{
+    position:absolute;
+    bottom:40px;
+    width:100%;
+    text-align:center;
+    color:#ff7ebd;
+    font-size:32px;
+    font-weight:bold;
+    letter-spacing:2px;
+    text-shadow:
+        0 0 10px #ff69b4,
+        0 0 20px #ff69b4,
+        0 0 40px #ff69b4;
 }
 </style>
 
 </head>
 <body>
 
-<canvas id="canvas"></canvas>
+<div id="texto">Carol ❤️</div>
 
-<script>
+<script type="module">
 
-const canvas=document.getElementById("canvas");
-const ctx=canvas.getContext("2d");
+import * as THREE from 'https://unpkg.com/three@0.165.0/build/three.module.js';
 
-function resize(){
-    canvas.width=window.innerWidth;
-    canvas.height=window.innerHeight;
+const scene=new THREE.Scene();
+
+const camera=new THREE.PerspectiveCamera(
+45,
+window.innerWidth/window.innerHeight,
+0.1,
+1000
+);
+
+camera.position.z=55;
+
+const renderer=new THREE.WebGLRenderer({
+antialias:true
+});
+
+renderer.setSize(window.innerWidth,window.innerHeight);
+
+renderer.setPixelRatio(window.devicePixelRatio);
+
+document.body.appendChild(renderer.domElement);
+
+const estrelas=[];
+
+const geo=new THREE.SphereGeometry(0.08,8,8);
+const mat=new THREE.MeshBasicMaterial({
+color:0xff88cc
+});
+
+for(let i=0;i<1500;i++){
+
+    const s=new THREE.Mesh(geo,mat);
+
+    s.position.x=(Math.random()-0.5)*180;
+    s.position.y=(Math.random()-0.5)*180;
+    s.position.z=(Math.random()-0.5)*180;
+
+    scene.add(s);
+
+    estrelas.push(s);
+
 }
-resize();
-window.onresize=resize;
+
+function heart(t){
+
+    return{
+
+        x:16*Math.pow(Math.sin(t),3),
+
+        y:13*Math.cos(t)
+        -5*Math.cos(2*t)
+        -2*Math.cos(3*t)
+        -Math.cos(4*t)
+
+    };
+
+}
 
 const pontos=[];
 
-for(let t=0;t<Math.PI*2;t+=0.02){
+const esfera=new THREE.SphereGeometry(0.23,12,12);
 
-    let x=16*Math.pow(Math.sin(t),3);
+const material=new THREE.MeshBasicMaterial({
+color:0xff4fa3
+});
 
-    let y=13*Math.cos(t)
-          -5*Math.cos(2*t)
-          -2*Math.cos(3*t)
-          -Math.cos(4*t);
+for(let z=-8;z<=8;z+=0.6){
 
-    pontos.push({
-        x:x*25,
-        y:-y*25
-    });
-}
+    for(let a=0;a<Math.PI*2;a+=0.08){
 
-let quantidade=0;
+        const p=heart(a);
 
-function desenhar(){
+        const bolinha=new THREE.Mesh(esfera,material);
 
-    ctx.fillStyle="black";
-    ctx.fillRect(0,0,canvas.width,canvas.height);
-
-    ctx.fillStyle="#ff69b4";
-    ctx.font="bold 16px Arial";
-
-    for(let i=0;i<quantidade;i++){
-
-        let p=pontos[i];
-
-        ctx.fillText(
-            "Carol",
-            canvas.width/2+p.x,
-            canvas.height/2+p.y
+        bolinha.position.set(
+            p.x,
+            p.y,
+            z
         );
+
+        scene.add(bolinha);
+
+        pontos.push(bolinha);
+
     }
 
-    if(quantidade<pontos.length)
-        quantidade++;
-
-    requestAnimationFrame(desenhar);
 }
 
-desenhar();
+let tempo=0;
+
+function animate(){
+
+    requestAnimationFrame(animate);
+
+    tempo+=0.01;
+
+    scene.rotation.y+=0.003;
+
+    const escala=1+Math.sin(tempo*2)*0.05;
+
+    scene.scale.set(
+        escala,
+        escala,
+        escala
+    );
+
+    renderer.render(scene,camera);
+
+}
+
+animate();
+
+window.addEventListener("resize",()=>{
+
+camera.aspect=window.innerWidth/window.innerHeight;
+
+camera.updateProjectionMatrix();
+
+renderer.setSize(
+window.innerWidth,
+window.innerHeight
+);
+
+});
 
 </script>
 
